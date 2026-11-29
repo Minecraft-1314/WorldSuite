@@ -1,0 +1,149 @@
+# ============================================================
+# WorldDataPacks v1.2.0 —— 完整配置
+# 每世界数据包管理插件：从「数据包库」复制文件夹 / .zip 到世界的
+# datapacks/ 目录来启用，删除同名项来禁用。
+# 注意：数据包改动需要重载世界才生效（本插件只提示，不强制重载）。
+# 颜色码使用 & 开头（如 &a 绿、&c 红、&e 黄、&7 灰、&f 白）。
+# 占位符：{world} 世界名  {pack} 数据包名  {count} 数量  {path} 路径  {max} 上限
+# ============================================================
+
+general:
+  # 数据包库路径：相对服务器根目录。库里放数据包文件夹或 .zip。
+  library-path: datapacks-library
+
+  # 库目录不存在时是否自动创建。
+  auto-create-library: true
+
+  # 启用时若目标数据包已存在，是否先备份旧文件再覆盖。
+  # 备份名称 = 原名 + backup-suffix + 时间戳，放在世界 datapacks/ 目录内。
+  backup-before-overwrite: true
+
+  # 备份后缀（配合 backup-before-overwrite）。
+  backup-suffix: .backup
+
+  # 启用 / 禁用后是否发送「需重载世界」提示。
+  # 说明：仅提示，不会真正重载；真正重载请用 /wc unload <世界> nosave 与 /wc create <世界>。
+  reload-world-after-change: true
+
+  # 每个世界最多可启用的数据包数量（0 表示不限制）。
+  max-packs-per-world: 32
+
+  # 不操作的世界列表（这些世界不出现在 GUI，命令操作会被拒绝）。
+  skip-worlds:
+    - example_world
+
+# 世界文件夹解析规则（用于根据世界名定位 <世界文件夹>/datapacks/）。
+world-folder-resolver:
+  # true = 先加载世界对象；找不到时把名字里的冒号 ':' 转成下划线 '_' 再找文件夹（原逻辑）。
+  # false = 不做冒号转换，直接用原世界名作为文件夹名。
+  namespace-colon-to-underscore: true
+
+# 允许的数据包形式（列表 / 启用时会按此过滤）。
+formats:
+  # 是否允许 .zip 压缩包形式的数据包。
+  allow-zip: true
+  # 是否允许文件夹形式的数据包。
+  allow-folder: true
+
+packs:
+  # 受保护数据包：禁止禁用（命令与 GUI 均拒绝），启用不受影响。
+  protected-packs:
+    - example_pack
+  # 隐藏数据包：不在库列表 / 已启用列表 / GUI 中显示，也不能被命令操作。
+  hidden-packs:
+    - hidden_pack
+
+# ============================================================
+# GUI 配置
+# ============================================================
+gui:
+  # 主菜单（世界列表）标题。
+  gui-title-list: '&5&l世界数据包'
+  # 世界数据包管理面板标题，{world} 会替换为真实世界名。
+  gui-title-lib: '&3&l{world} - 数据包'
+  # GUI 行数（1~6）。底行中间固定放「返回 / 数据包库提示」按钮。
+  gui-rows: 6
+  # 各按钮使用的 Minecraft 材质英文名（无效名称会自动回退到默认值）。
+  materials:
+    # 已启用数据包的图标。
+    enabled: LIME_WOOL
+    # 未启用（可启用）数据包的图标。
+    disabled: RED_WOOL
+    # 主菜单里每个世界图标。
+    world-icon: CHEST
+    # 「数据包库」入口图标（主菜单底行中间）。
+    library-item: BOOKSHELF
+    # 「返回」图标（世界面板底行中间）。
+    back: BARRIER
+    # 点击显示库路径的提示图标（备用占位，主要用于展示提示语义）。
+    hint: PAPER
+
+# ============================================================
+# 消息配置（全部可中文自定义，& 颜色码，支持占位符）
+# ============================================================
+messages:
+  # 启用成功。
+  enabled: '&a已启用数据包 &f{pack}&a（需重载世界生效）'
+  # 禁用成功。
+  disabled: '&a已禁用数据包 &f{pack}&a（需重载世界生效）'
+  # 已启用时重复启用。
+  already-enabled: '&e数据包 &f{pack} &e已在该世界启用'
+  # 数据包不存在 / 未找到。
+  notfound: '&c失败: 数据包 &f{pack} &c不存在'
+  # 禁用失败：该世界未启用此包。
+  not-enabled: '&c失败: 世界 &f{world} &c未启用 &f{pack}'
+  # 到达每世界上限。
+  limit-reached: '&c失败: 世界 &f{world} &c的数据包已达上限 &f{max}'
+  # 尝试禁用受保护数据包。
+  protected: '&c数据包 &f{pack} &c受保护，禁止禁用'
+  # 操作世界被跳过列表拦截。
+  skipped-world: '&c世界 &f{world} &c在跳过列表中，不可操作'
+  # 操作失败兜底。
+  operation-failed: '&c操作失败: &f{pack}'
+
+  # 重载世界提示（reload-hint 命令与启用/禁用后提示共用）。
+  reload-hint: '&e数据包改动需重载世界: /wc unload &f{world}&e nosave 然后 /wc create &f{world}'
+
+  # list 命令标题。
+  list-header: '&a世界 &f{world} &a已启用数据包（&f{count}&a）:'
+  # list 命令空列表。
+  list-empty: '  &7(无)'
+  # list 命令每一行。
+  list-item: '  &f{pack}'
+  # lib 命令标题。
+  lib-header: '&a数据包库（&f{count}&a，位于 &f{path}&a）:'
+  # lib 命令空列表。
+  lib-empty: '  &7(空，请把数据包文件夹或 .zip 放入该目录)'
+  # lib 命令每一行。
+  lib-item: '  &f{pack}'
+  # 点击主菜单「数据包库」图标时显示的路径提示。
+  lib-path: '&e数据包库路径: &f{path}'
+
+  # 用法提示。
+  usage-list: '&c用法: /wdp list <世界>'
+  usage-enable: '&c用法: /wdp enable <世界> <数据包名>'
+  usage-disable: '&c用法: /wdp disable <世界> <数据包名>'
+
+  # 帮助菜单各行。
+  help-header: '&a=== 世界数据包（WorldDataPacks） ==='
+  help-open: '&f/wdp &7- 打开数据包 GUI'
+  help-list: '&f/wdp list <世界> &7- 列出世界已启用数据包'
+  help-lib: '&f/wdp lib &7- 列出数据包库'
+  help-enable: '&f/wdp enable <世界> <数据包> &7- 启用'
+  help-disable: '&f/wdp disable <世界> <数据包> &7- 禁用'
+  help-reload: '&f/wdp reloadhint &7- 查看重载世界方法'
+  help-note: '&e注意: 数据包改动需 /wc unload + /wc create 重载世界生效'
+
+  # GUI 物品名称与 Lore。
+  gui-world-name: '&b{world}'
+  gui-world-lore-enabled: '&7已启用数据包: &f{count}'
+  gui-world-lore-click: '&e点击管理'
+  gui-lib-name: '&6数据包库'
+  gui-lib-lore: '&7{path}'
+  gui-pack-name: '&e{pack}'
+  gui-pack-lore-on: '&a已启用（左键禁用）'
+  gui-pack-lore-off: '&c未启用（左键启用）'
+  gui-pack-lore-protected: '&c受保护，无法禁用'
+  gui-back-name: '&c返回'
+  gui-hint-name: '&e提示'
+  gui-hint-lore: '&7点击查看数据包库路径'

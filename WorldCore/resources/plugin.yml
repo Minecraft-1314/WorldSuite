@@ -1,0 +1,21 @@
+name: WorldCore
+version: 1.2.0
+main: sh.pcx.worldcore.WorldCorePlugin
+api-version: '1.21'
+folia-supported: true
+author: Minecraft-1314
+description: 世界核心管理（创建/导入/加载/卸载/删除/别名），暴露 WorldApi 供其它模块调用
+softdepend: []
+commands:
+  worldcore:
+    description: 世界管理
+    aliases: [wc]
+    usage: /worldcore [list|create|import|load|unload|delete|alias|tp|reload]
+    permission: worldcore.use
+permissions:
+  worldcore.use:
+    description: 使用世界核心命令
+    default: op
+  worldcore.admin:
+    description: 创建/卸载/删除世界
+    default: op

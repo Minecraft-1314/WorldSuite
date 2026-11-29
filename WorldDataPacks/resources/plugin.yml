@@ -1,0 +1,18 @@
+name: WorldDataPacks
+version: 1.2.0
+main: sh.pcx.worlddatapacks.DataPacksPlugin
+api-version: '1.21'
+folia-supported: true
+author: Minecraft-1314
+description: 每世界数据包管理（从 datapacks-library 启用/禁用，独立于资源包）
+softdepend: [WorldCore]
+commands:
+  worlddatapacks:
+    description: 世界数据包管理
+    aliases: [wdp]
+    usage: /worlddatapacks [list|lib|enable|disable|reloadhint]
+    permission: worlddatapacks.use
+permissions:
+  worlddatapacks.use:
+    description: 使用数据包命令
+    default: op

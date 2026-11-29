@@ -1,0 +1,65 @@
+# ============================================================
+# WorldRules —— 每世界规则插件 · 全局配置
+# ------------------------------------------------------------
+# 每个世界的具体规则（游戏模式/难度/刷怪上限/世界边界/gamerule 等上百项）
+# 保存在 rules.yml，用 /wr 命令或 GUI 设置。
+# 本文件只控制"规则如何被应用"的全局行为。
+# 修改后执行 /wr reload 生效。
+# ============================================================
+
+settings:
+  # ── 应用时机 ──────────────────────────────────────────────
+  # 玩家进服时，自动应用其所在世界的规则
+  apply-on-join: true
+  # 玩家切换世界时，自动应用目标世界的规则
+  apply-on-world-change: true
+  # 应用规则的延迟（tick）。设 1 可避免与进服事件冲突；设 0 立即执行
+  apply-delay-ticks: 1
+  # 只处理"已在 rules.yml 配置过规则"的世界；false 则所有世界都尝试（无规则则无操作）
+  only-configured-worlds: true
+  # 这些世界永不自动应用规则（填写世界内部名，如 world、world_nether）
+  skip-worlds:
+    - ''
+  # ── 玩家级规则 ────────────────────────────────────────────
+  # 进服/切世界时是否应用游戏模式（来自 rules.yml 的 gamemode）
+  apply-gamemode: true
+  # 规则应用成功后，是否给玩家发送提示
+  notify-player: false
+  notify-player-message: '&a已进入世界 &f{world}&a，规则已应用'
+  # ── 日志 ──────────────────────────────────────────────────
+  # 记录每条规则的应用结果（排错用，默认关闭避免刷屏）
+  debug-logging: false
+  # ── 命令行/GUI ────────────────────────────────────────────
+  # /wr set 修改规则后是否立即应用到世界
+  apply-immediately-on-set: true
+  # GUI 每页显示条数（9 的倍数，9~45）
+  gui-page-size: 36
+
+# ============================================================
+# 维度进入控制
+# 阻止玩家进入指定维度（如末地/下界）或指定世界。
+# 拥有 bypass-permission 权限或位于 player-whitelist 的玩家可无视限制。
+# 违规仅取消进入并提示；不强制传送。修改后 /wr reload 生效。
+# ============================================================
+dimension-control:
+  # 是否启用维度进入限制（默认关闭，不影响现有行为）
+  enabled: false
+  # 禁止进入的维度（可多选：NORMAL / NETHER / THE_END / CUSTOM）
+  blocked-environments:
+    - THE_END
+  # 额外按世界名精确禁止（填世界内部名，如 world_the_end）
+  blocked-worlds: []
+  # 即使在被禁维度中也允许进入的世界名（例外白名单，优先级最高）
+  allowed-worlds: []
+  # 拥有此权限的玩家可无视限制（默认 op）
+  bypass-permission: 'worldrules.dimension.bypass'
+  # 玩家名白名单（忽略大小写），这些玩家也可无视限制
+  player-whitelist: []
+  # 只拦截这些传送原因；留空 = 拦截全部。
+  # 可选：COMMAND / PLUGIN / PORTAL / NETHER_PORTAL / END_PORTAL / END_GATEWAY / SPECTATE
+  check-causes: []
+  # 阻止时发送给玩家的提示（& 颜色码；{world}=世界名，{env}=维度名）
+  deny-message: '&c你无权进入 &e{world} &c（{env} 维度）'
+  # 玩家登录时若已在被禁维度，是否发提示（不强制传送）
+  notify-on-join: true
+  join-message: '&e你当前处于受限维度 &f{world}&e，请联系管理员'

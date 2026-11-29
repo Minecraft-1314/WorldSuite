@@ -1,0 +1,157 @@
+# ============================================================
+# WorldPacks 1.2.0 —— 完整中文配置文件
+# 资源包数据保存在插件数据文件夹下的 packs.yml（仅 http:// 与 https:// 外链）
+# 多包叠加：一个世界可配置多个资源包，进服/切世界时用 Paper 的多包 API 同时叠加下发，
+#           各包内容合并生效、互不覆盖；切世界自动移除旧世界的包。
+# 本文件中每一个键都真实生效；修改后执行 /wp reload 或在服务器重启后生效。
+# 占位符说明：{world}=世界名 {index}=序号 {url}=链接 {hash}=哈希 {count}=数量
+# 颜色代码：使用 & 开头（如 &a 绿色、&c 红色、&7 灰色、&f 白色、&l 加粗）
+# ============================================================
+
+# ------------------------------------------------------------
+# 一、自动下发
+# ------------------------------------------------------------
+
+# 玩家加入服务器时，自动下发其所在世界的资源包
+auto-apply-on-join: true
+
+# 玩家切换世界时，自动下发目标世界的资源包
+auto-apply-on-world-change: true
+
+# 切回曾经下发过的世界时是否强制重新下发（false=依赖去重记录跳过）
+force-reapply: false
+
+# 玩家重连（退出后再次进服）时是否清除去重记录以便重新下发；
+# 仅在 clear-applied-on-quit 为 false 时此项才有实际意义
+reapply-on-reconnect: true
+
+# 进服/切世界下发前的延迟（tick，20 tick ≈ 1 秒；0 表示立即）
+apply-delay-ticks: 1
+
+# ------------------------------------------------------------
+# 二、链接与哈希校验
+# ------------------------------------------------------------
+
+# 是否强制要求 40 位 SHA1 哈希：true 时 hash 不可为空；false 时允许留空（客户端不校验）
+hash-required: false
+
+# 每个世界允许配置的资源包数量上限（新增第 N 个包时校验，1-9999）
+max-packs-per-world: 8
+
+# URL 白名单：支持正则表达式 / 域名前缀；留空列表表示只做 http(s) 协议校验
+# 示例：
+# url-whitelist:
+#   - '^https://packs\.example\.com/'
+#   - '^https://cdn\.mydomain\.net/'
+url-whitelist: []
+
+# URL 黑名单：命中任一正则/前缀的链接一律拒绝；留空表示不拦截
+# 示例：
+# blocked-urls:
+#   - '^http://'          # 禁止明文 HTTP
+#   - 'evil\.com'
+blocked-urls: []
+
+# 下发资源包时显示在客户端的提示文本；留空字符串表示不追加统一提示
+# （留空时仍使用 packs.yml 中该包自身的 prompt；两者都为空则不发送提示文本）
+prompt-message: ""
+
+# ------------------------------------------------------------
+# 三、去重记录
+# ------------------------------------------------------------
+
+# 玩家退出服务器时清除其“已下发”去重记录（true=下次进服会重新下发）
+clear-applied-on-quit: true
+
+# ------------------------------------------------------------
+# 四、图形界面（GUI）
+# ------------------------------------------------------------
+
+# 主界面标题
+gui-title-main: "&6&l世界资源包"
+
+# 世界编辑界面标题
+gui-title-edit: "&b&l资源包编辑"
+
+# GUI 行数：必须是 9 的倍数且在 9 到 54 之间，否则自动修正（默认 54 = 6 行）
+gui-rows: 54
+
+# 各类按钮使用的物品 ID（可使用任意合法 Minecraft 材料名；写错则回退到默认值）
+materials:
+  # 世界列表中的世界项
+  world-item: CHEST
+  # “添加”按钮
+  add: EMERALD
+  # “设置默认资源包”按钮
+  default-pack: GOLDEN_APPLE
+  # 世界内的资源包条目（右键删除）
+  delete: MAP
+  # “返回”按钮
+  back: BARRIER
+  # “世界信息”按钮
+  info: PAPER
+
+# ------------------------------------------------------------
+# 五、消息文本（全部中文可配）
+# ------------------------------------------------------------
+messages:
+  # 命令结果
+  set-ok: "&a已设置资源包"
+  set-fail: "&c设置失败：URL 必须为 http(s):// 开头、hash 必须为空或 40 位 SHA1，且序号不得超过每世界上限"
+  removed: "&a已移除资源包 #{index}"
+  default-set: "&a已设置默认资源包"
+  default-fail: "&c设置失败：URL 必须为 http(s):// 开头且符合白名单、不在黑名单中"
+  applied: "&a已下发资源包：{world}"
+  reload-ok: "&a资源包配置已重载"
+
+  # 列表
+  list-header: "&a已配置资源包的世界（&f{count}&a）："
+  list-world: "&f{world}："
+  list-pack: "  &7#&f{index} &7- &f{url}"
+  list-default: "&a默认包：&f{url}"
+
+  # 用法与错误
+  usage-set: "&c用法：/wp set <世界> <序号> <URL> [hash] [提示]"
+  usage-remove: "&c用法：/wp remove <世界> <序号>"
+  usage-default: "&c用法：/wp default <URL> [hash] [提示]"
+  usage-apply: "&c用法：/wp apply <世界>"
+  invalid-index: "&c序号必须是数字"
+  only-player: "&c仅玩家可用"
+
+  # 帮助
+  help-header: "&a=== 世界资源包（WorldPacks，仅 HTTP/HTTPS） ==="
+  help-open: "&f/wp &7- 打开资源包 GUI"
+  help-set: "&f/wp set <世界> <序号> <URL> [hash] [提示]"
+  help-remove: "&f/wp remove <世界> <序号>"
+  help-default: "&f/wp default <URL> [hash] [提示] &7- 默认包"
+  help-list: "&f/wp list &7- 列出资源包"
+  help-apply: "&f/wp apply <世界> &7- 给当前玩家下发"
+  help-reload: "&f/wp reload &7- 重载配置"
+
+  # 聊天输入引导
+  input-world: "&a请在聊天输入世界名（输入 cancel 取消）："
+  input-url: "&a请在聊天输入资源包 URL（可跟空格 hash 空格提示，cancel 取消）："
+  input-default-url: "&a请在聊天输入默认资源包 URL（可跟空格 hash 空格提示，cancel 取消）："
+
+  # GUI 操作结果
+  gui-add-ok: "&a已添加资源包 #{index}"
+  gui-add-fail: "&c添加失败：URL/hash 不合法或已达每世界包数上限"
+  gui-deleted: "&a已删除 #{index}"
+
+  # GUI 物品名称
+  gui-name-world: "&b{world}"
+  gui-name-pack: "&e#{index}"
+  gui-name-add-world: "&a添加世界资源包"
+  gui-name-add-pack: "&a添加资源包"
+  gui-name-default: "&6设置默认资源包"
+  gui-name-back: "&c返回"
+  gui-name-info: "&6世界：{world}"
+
+  # GUI 物品说明（lore）
+  gui-lore-count: "&7资源包数：{count}"
+  gui-lore-click: "&e点击编辑"
+  gui-lore-url: "&7{url}"
+  gui-lore-hash: "&7hash：{hash}"
+  gui-lore-right-delete: "&c右键删除"
+  gui-lore-none: "未设置"
+  gui-no-hash: "无"

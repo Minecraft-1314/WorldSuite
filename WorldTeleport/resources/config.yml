@@ -1,0 +1,129 @@
+# ============================================================
+# WorldTeleport 1.2.0 全中文配置文件
+# 命令：/wt（别名 /worldteleport），所有功能均有纯命令形式，
+#       可被 uxmEssentials 菜单以 command:wt spawn <世界> 直接调用。
+# 说明：提示消息支持 & 颜色代码；{xxx} 为可替换占位符。
+# ============================================================
+
+settings:
+  # 传送/设置重生点的执行延迟，单位 tick（20 tick = 1 秒）。原版硬编码为 1。
+  apply-delay-ticks: 1
+
+  # 传送到个人重生点时，若玩家未设置床/重生锚，是否回退到其当前世界出生点
+  respawn-fallback-spawn: true
+
+  # 是否允许控制台使用命令。开启后控制台须在参数末尾指定目标玩家名，
+  # 例如：/wt spawn world Steve 或 /wt coords world 100 64 -50 Steve
+  allow-console: false
+
+  # 坐标传送允许的最大 Y（防止掉出世界）
+  coords-max-y: 320
+
+  # 坐标传送允许的最小 Y
+  coords-min-y: -64
+
+  # 坐标 Y 超出 [coords-min-y, coords-max-y] 时是否自动钳制；
+  # 设为 false 则直接拒绝该次坐标传送并提示范围错误。
+  coords-clamp-to-world: true
+
+  # 禁止传送到的世界列表（按世界名匹配，大小写不敏感）
+  blacklist-worlds:
+    - "example_forbidden_world"
+
+  # 是否使用异步传送 teleportAsync；
+  # 设为 false 时改用同步 teleport（依旧在 Folia 玩家调度线程内执行）。
+  use-teleport-async: true
+
+permissions:
+  # 是否允许玩家设置个人重生点（命令 /wt setrespawn 与 GUI 设置按钮）
+  allow-setrespawn: true
+
+  # 是否允许玩家使用坐标传送（命令 /wt coords、/wt input 与 GUI 坐标按钮）
+  allow-coords: true
+
+  # 是否限制 respawn 只能传送到玩家当前世界内的重生点；
+  # 开启后若重生点在其它世界则拒绝传送。
+  respawn-world-limit: false
+
+cooldown:
+  # 传送冷却秒数，0 表示不启用冷却
+  cooldown-seconds: 0
+
+  # 拥有此权限的玩家可绕过传送冷却（建议在 permissions 中一并配置）
+  cooldown-bypass-permission: "worldteleport.bypass.cooldown"
+
+gui:
+  # GUI 标题（支持 & 颜色代码）
+  gui-title: "&9&l传送菜单"
+
+  # GUI 行数，取值 1-6，实际槽位数 = 行数 × 9（默认 6 行即 54 格）
+  gui-rows: 6
+
+  # 各功能物品使用的 Bukkit 材质名，写错会自动回退到默认值
+  materials:
+    # 世界出生点项
+    world-item: "END_PORTAL_FRAME"
+    # 传送到我的重生点
+    respawn: "RED_BED"
+    # 传送到坐标
+    coords: "COMPASS"
+    # 设置重生点到当前位置
+    setrespawn: "BEACON"
+    # 空槽填充物，设为 AIR 则不填充
+    filler: "GRAY_STAINED_GLASS_PANE"
+
+  # 世界项 lore 是否显示世界环境（NORMAL / NETHER / THE_END 等）
+  show-world-environment: true
+
+messages:
+  # 成功传送到世界出生点。占位符：{world}
+  sent-to-spawn: "&a已传送到世界 &f{world} &a的出生点"
+  # 成功传送到坐标。占位符：{world} {x} {y} {z}
+  sent-to-coords: "&a已传送到 &f{world} &a(&f{x}&a, &f{y}&a, &f{z}&a)"
+  # 成功传送到个人重生点
+  sent-to-respawn: "&a已传送到你的重生点"
+  # 成功设置重生点
+  respawn-set: "&a已设置重生点到当前位置"
+  # 世界不存在。占位符：{world}
+  world-not-found: "&c世界不存在: &f{world}"
+  # 世界在黑名单中。占位符：{world}
+  world-blacklisted: "&c该世界已禁止传送: &f{world}"
+  # 坐标 Y 被自动钳制。占位符：{min} {max} {y}
+  coords-clamped: "&e坐标 Y 已调整到允许范围 &f[{min}, {max}]&e，当前: &f{y}"
+  # 坐标 Y 越界且未开启钳制。占位符：{min} {max}
+  coords-out-of-range: "&c坐标 Y 必须在 &f[{min}, {max}] &c范围内"
+  # 坐标不是合法数字
+  coords-invalid: "&c坐标必须是数字"
+  # 坐标格式错误
+  coords-format-error: "&c格式错误，应为: 世界名 x y z"
+  # 传送冷却中。占位符：{seconds}
+  cooldown: "&c传送冷却中，请等待 &f{seconds} &c秒后再传送"
+  # 无权限使用该功能
+  denied: "&c你没有权限使用该功能"
+  # 控制台未被允许使用命令
+  console-denied: "&c该命令仅玩家可用（或在配置中开启 allow-console 并指定玩家）"
+  # 控制台未指定目标玩家
+  console-need-target: "&c控制台用法: /wt spawn <世界> <玩家名> 或 /wt coords <世界> <x> <y> <z> <玩家名>"
+  # 目标玩家不在线。占位符：{player}
+  player-not-found: "&c目标玩家不在线: &f{player}"
+  # 聊天输入坐标提示
+  input-prompt: "&a请在聊天输入坐标: &f世界名 x y z&a（如 &fnether 100 64 -50&a，输入 cancel 取消）"
+  # 取消坐标输入
+  input-cancelled: "&7已取消坐标输入"
+  # 通用传送失败
+  teleport-failed: "&c传送失败，请稍后重试"
+  # 设置重生点失败
+  setrespawn-failed: "&c设置重生点失败"
+  # 触发重生点跨世界限制
+  respawn-world-restricted: "&c当前配置不允许跨世界传送到重生点"
+  # 帮助标题
+  help-title: "&a=== 传送（WorldTeleport） ==="
+  # 帮助正文（逐行显示）
+  help-lines:
+    - "&f/wt &7- 打开传送 GUI"
+    - "&f/wt spawn [世界] [玩家名] &7- 传送到世界出生点（菜单可调用）"
+    - "&f/wt coords <世界> <x> <y> <z> [yaw] [pitch] [玩家名] &7- 传送到坐标"
+    - "&f/wt respawn &7- 传送到个人重生点"
+    - "&f/wt setrespawn &7- 设置重生点为当前位置"
+    - "&f/wt input &7- 通过聊天输入坐标"
+    - "&7菜单调用示例: command:wt spawn <世界>"

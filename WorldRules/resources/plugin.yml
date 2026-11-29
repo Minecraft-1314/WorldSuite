@@ -1,0 +1,21 @@
+name: WorldRules
+version: 1.2.0
+main: sh.pcx.worldrules.RulesPlugin
+api-version: '1.21'
+folia-supported: true
+author: Minecraft-1314
+description: 每世界详细规则管理（游戏模式/难度/PvP/时间/天气/世界边界/全部 gamerule）
+softdepend: [WorldCore]
+commands:
+  worldrules:
+    description: 世界规则管理
+    aliases: [wr]
+    usage: /worldrules [set|get|list|example|reload]
+    permission: worldrules.use
+permissions:
+  worldrules.use:
+    description: 使用世界规则命令
+    default: op
+  worldrules.dimension.bypass:
+    description: 无视维度进入限制
+    default: op

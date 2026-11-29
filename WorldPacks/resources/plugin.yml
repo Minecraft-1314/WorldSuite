@@ -1,0 +1,18 @@
+name: WorldPacks
+version: 1.2.0
+main: sh.pcx.worldpacks.PacksPlugin
+api-version: '1.21'
+folia-supported: true
+author: Minecraft-1314
+description: 每世界资源包管理（仅外部 HTTP/HTTPS 链接，进服/切世界自动下发，全项可配置）
+softdepend: [WorldCore]
+commands:
+  worldpacks:
+    description: 世界资源包管理
+    aliases: [wp]
+    usage: /worldpacks [set|remove|default|list|apply|reload]
+    permission: worldpacks.use
+permissions:
+  worldpacks.use:
+    description: 使用资源包命令
+    default: op

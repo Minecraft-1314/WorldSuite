@@ -1,0 +1,167 @@
+# ═══════════════════════════════════════════════════════════════
+# WorldCore 1.2.0 完整配置文件
+# ---------------------------------------------------------------
+# 说明：
+#  1. 本文件中每一个配置键都会被代码真实读取，不存在"死配置"。
+#  2. messages 下的提示语支持 & 颜色码（&a 绿色、&c 红色、&7 灰色等）。
+#  3. 提示语中的 {world}、{alias}、{count} 等为占位符，运行时自动替换。
+#  4. 修改本文件后执行 /wc reload 或重启服务器即可生效。
+# ═══════════════════════════════════════════════════════════════
+
+settings:
+  # ── 主世界与默认值 ─────────────────────────────────────────
+  # 主世界名字（内部名，如 server:world）。留空则自动使用服务器默认世界
+  # （Bukkit 世界列表中的第一个世界）。主世界自动受保护，禁止卸载/删除。
+  main-world: ""
+
+  # 创建世界时的默认环境：NORMAL / NETHER / THE_END / CUSTOM
+  # 命令中显式指定环境时以命令参数为准。
+  default-environment: "NORMAL"
+
+  # 创建世界时的默认生成器字符串。留空 = 使用服务器默认生成器。
+  # 命令中显式指定生成器时以命令参数为准。
+  default-generator: ""
+
+  # 创建世界时的默认种子。留空 = 每次随机生成；填数字 = 固定种子。
+  # 命令中显式指定种子时以命令参数为准。
+  default-seed: ""
+
+  # ── 卸载行为 ────────────────────────────────────────────────
+  # 卸载世界时是否把该世界内的玩家传送到安全世界（true 传送 / false 不传送）。
+  # 注意：不传送玩家时 Bukkit 可能拒绝卸载。
+  teleport-on-unload: true
+
+  # 卸载时玩家被传送到的目标世界。留空 = 使用主世界（见 main-world）。
+  unload-target-world: ""
+
+  # 卸载世界时是否保存区块数据。命令未显式写 nosave 时采用此值。
+  unload-save: true
+
+  # ── 删除行为 ────────────────────────────────────────────────
+  # 删除世界是否必须追加 --confirm 参数（默认 true，防止误删）。
+  require-confirm: true
+
+  # 受保护世界名单：其中的世界禁止卸载与删除（主世界始终自动受保护）。
+  protected-worlds:
+    - "server:spawn"
+
+  # ── 加载控制 ────────────────────────────────────────────────
+  # 世界白名单。非空时只允许加载/传送列表内的世界；留空 = 不限制。
+  allowed-worlds: []
+
+  # 世界黑名单。列出的世界禁止加载/传送；留空 = 不禁止。
+  blocked-worlds: []
+
+  # 服务器启动时是否自动加载下方 startup-worlds 列出的世界。
+  auto-load-on-startup: true
+
+  # 启动时自动加载的世界列表（需 auto-load-on-startup 为 true）。
+  startup-worlds: []
+
+  # ── 别名 ────────────────────────────────────────────────────
+  # 别名查找是否忽略大小写（true = IgNoreCase 也能匹配）。
+  case-insensitive-lookup: true
+
+  # 别名列表中"别名 → 世界名"使用的分隔符。
+  alias-separator: "→"
+
+  # ── GUI 传送菜单 ────────────────────────────────────────────
+  # GUI 标题（支持 & 颜色码）。
+  gui-title: "&5&l世界管理"
+
+  # GUI 行数，合法范围 9~54（必须是 9 的倍数，自动校正）。
+  gui-rows: 54
+
+  # 是否在世界物品 lore 中显示环境。
+  show-environment: true
+
+  # 是否在世界物品 lore 中显示在线玩家数。
+  show-player-count: true
+
+  # 世界物品材质（普通世界）。
+  material-world: "BOOK"
+
+  # 当前所在世界物品的材质。
+  material-current: "GRASS_BLOCK"
+
+  # "更多/创建"按钮的材质（世界数量超过菜单容量时还会提示未显示数量）。
+  material-add: "NETHER_STAR"
+
+  # 帮助按钮材质。
+  material-help: "PAPER"
+
+  # 帮助按钮所在格子序号（0 开始；自动校正到 GUI 范围内）。
+  gui-help-slot: 49
+
+  # "更多/创建"按钮所在格子序号（0 开始；自动校正到 GUI 范围内）。
+  gui-add-slot: 50
+
+  # 帮助按钮 lore（支持 & 颜色码）。
+  gui-help-lore:
+    - "&7/wc create <名> [环境] [种子]"
+    - "&7/wc import <名>  导入已有世界"
+    - "&7/wc unload <世界> [nosave]"
+    - "&7/wc delete <世界> [--confirm]"
+    - "&7/wc alias set <世界> <别名>"
+    - "&7/wc tp <世界>"
+
+  # 世界物品的点击提示 lore。
+  gui-lore-click: "&e点击传送到此世界"
+
+  # ── 杂项 ────────────────────────────────────────────────────
+  # 是否在控制台输出调试日志（世界创建/加载/卸载/删除等）。
+  debug-logging: false
+
+  # 使用 /wc import 时，若世界文件夹不存在，是否允许直接创建。
+  # false = 只允许导入已存在的世界文件夹，不存在则拒绝。
+  create-world-on-import: true
+
+  # 允许存在的已加载世界数量上限（0 = 不限制）。创建/导入前检查。
+  max-worlds: 0
+
+# ═══════════════════════════════════════════════════════════════
+# 消息配置：所有中文提示语均可自定义
+# ═══════════════════════════════════════════════════════════════
+messages:
+  created: "&a成功: 已创建/导入/加载世界 &f{world}"
+  loaded: "&a成功: 已加载世界 &f{world}"
+  unloaded: "&a已卸载: &f{world}"
+  unload-failed: "&c卸载失败（世界不存在、是主世界或卸载被拒绝）"
+  deleted: "&a已删除世界文件夹: &f{world}"
+  delete-failed: "&c删除失败（未卸载或不存在，禁止删除受保护世界）"
+  alias-set: "&a别名已设置: &f{alias} &7{sep} &f{world}"
+  alias-removed: "&a别名已移除: &f{alias}"
+  alias-none: "&7暂无别名"
+  alias-count: "&7别名总数: &f{count}"
+  world-not-found: "&c世界不存在或未加载: &f{world}"
+  protected: "&c世界 &f{world} &c受保护，禁止该操作"
+  blocked: "&c世界 &f{world} &c不在允许列表中"
+  max-worlds: "&c已达世界数量上限（{max}），无法创建更多世界"
+  confirm-required: "&c删除世界需要确认：/wc delete &f{world} &c--confirm"
+  import-disabled: "&c未启用 create-world-on-import，且世界文件夹不存在: &f{world}"
+  player-only: "&c仅玩家可用"
+  tp-failed: "&c传送失败: &f{world}"
+  reload-done: "&a别名已重载（当前 &f{count}&a 条）"
+  usage-create: "&c用法: /wc create <名字> [环境] [种子] [生成器]"
+  usage-unload: "&c用法: /wc unload <世界> [save|nosave]"
+  usage-delete: "&c用法: /wc delete <世界> [--confirm]"
+  usage-alias: "&c用法: /wc alias set <世界> <别名> | remove <别名> | list"
+  usage-tp: "&c用法: /wc tp <世界>"
+  list-header: "&a已加载世界（共 &f{count}&a 个）:"
+  list-entry: "  &f{world}{main} &7[环境: &f{env}&7, 玩家: &f{players}&7]{alias}"
+  list-main-tag: " &a(主世界)"
+  list-alias: " &7[别名: &f{alias}&7]"
+  gui-help-title: "&6命令提示"
+  gui-add-title: "&a更多世界 / 创建新世界"
+  gui-not-shown: "&e还有 {count} 个世界未显示，请使用 /wc list 查看"
+  help:
+    - "&a=== 世界核心管理（WorldCore） ==="
+    - "&f/wc &7- 打开世界传送 GUI（玩家）"
+    - "&f/wc list &7- 列出所有已加载世界"
+    - "&f/wc create <名> [环境] [种子] [生成器] &7- 创建世界"
+    - "&f/wc import <名> &7- 导入已有世界文件夹"
+    - "&f/wc unload <世界> [nosave] &7- 卸载世界"
+    - "&f/wc delete <世界> [--confirm] &7- 删除世界文件夹（需先卸载）"
+    - "&f/wc alias set|remove|list &7- 管理世界别名"
+    - "&f/wc tp <世界> &7- 传送到世界出生点"
+    - "&f/wc reload &7- 重载配置与别名"
