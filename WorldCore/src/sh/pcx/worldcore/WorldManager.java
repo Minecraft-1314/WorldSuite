@@ -219,8 +219,9 @@ public class WorldManager implements WorldApi {
                 Location spawn = target.getSpawnLocation();
                 for (Player p : new ArrayList<>(w.getPlayers())) {
                     final Location dest = spawn;
-                    // Folia：玩家传送必须走玩家所属区域的调度器
-                    p.getScheduler().execute(plugin, () -> p.teleport(dest), null, 1L);
+                    // Folia：同步 teleport() 会抛 UnsupportedOperationException，
+                    // 必须用 teleportAsync()；调度到玩家所属区域线程执行
+                    p.getScheduler().execute(plugin, () -> p.teleportAsync(dest), null, 1L);
                 }
             }
         }
@@ -262,8 +263,9 @@ public class WorldManager implements WorldApi {
         if (w == null || player == null) return false;
         if (!cfg.isWorldAllowed(w.getName())) return false;
         final Location dest = w.getSpawnLocation();
-        // Folia：传送必须在玩家所属 region 线程执行
-        player.getScheduler().execute(plugin, () -> player.teleport(dest), null, 1L);
+        // Folia：同步 teleport() 会抛 UnsupportedOperationException，
+        // 必须用 teleportAsync()；调度到玩家所属 region 线程执行
+        player.getScheduler().execute(plugin, () -> player.teleportAsync(dest), null, 1L);
         return true;
     }
 

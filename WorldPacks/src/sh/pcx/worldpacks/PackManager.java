@@ -285,44 +285,55 @@ public class PackManager {
         if (packs.isEmpty()) return;
         final String wid = world;
         player.getScheduler().execute(plugin, () -> {
-            UUID owner = player.getUniqueId();
-            // 先移除本插件之前叠加的包，避免切世界后旧包残留；随后全量重新叠加。
-            // 由于每次都先移除再加，不能用 done 去重跳过（否则切回旧世界时包不会恢复）。
-            Set<UUID> previous = appliedPacks.remove(owner);
-            if (previous != null) for (UUID id : previous) player.removeResourcePack(id);
-            Set<UUID> active = ConcurrentHashMap.newKeySet();
-            String globalPrompt = getPromptMessage();
-            for (Map<String, String> p : packs) {
-                String url = p.get("url");
-                String hash = p.get("hash");
-                String id = url + "|" + hash;
-                UUID packId = UUID.nameUUIDFromBytes(id.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                byte[] hashBytes = parseHash(hash);
-                String own = p.get("prompt");
-                String promptText = (globalPrompt != null && !globalPrompt.isEmpty()) ? globalPrompt : own;
-                if (promptText != null && !promptText.isEmpty()) {
-                    player.addResourcePack(packId, url, hashBytes, promptText, force);
-                } else {
-                    player.addResourcePack(packId, url, hashBytes, "", force);
+            try {
+                UUID owner = player.getUniqueId();
+                // 先移除本插件之前叠加的包，避免切世界后旧包残留；随后全量重新叠加。
+                // 由于每次都先移除再加，不能用 done 去重跳过（否则切回旧世界时包不会恢复）。
+                Set<UUID> previous = appliedPacks.remove(owner);
+                if (previous != null) for (UUID id : previous) player.removeResourcePack(id);
+                Set<UUID> active = ConcurrentHashMap.newKeySet();
+                String globalPrompt = getPromptMessage();
+                for (Map<String, String> p : packs) {
+                    String url = p.get("url");
+                    String hash = p.get("hash");
+                    String id = url + "|" + hash;
+                    UUID packId = UUID.nameUUIDFromBytes(id.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    byte[] hashBytes = parseHash(hash);
+                    String own = p.get("prompt");
+                    String promptText = (globalPrompt != null && !globalPrompt.isEmpty()) ? globalPrompt : own;
+                    if (promptText != null && !promptText.isEmpty()) {
+                        player.addResourcePack(packId, url, hashBytes, promptText, force);
+                    } else {
+                        player.addResourcePack(packId, url, hashBytes, "", force);
+                    }
+                    active.add(packId);
                 }
-                active.add(packId);
+                appliedPacks.put(owner, active);
+                applied.put(owner, ConcurrentHashMap.newKeySet());
+            } catch (Throwable t) {
+                // 任何异常就地记录，避免冒到 Folia 实体调度器打印无异常类型的无头堆栈
+                plugin.getLogger().log(java.util.logging.Level.WARNING,
+                        "下发资源包失败: " + wid + " -> " + player.getName(), t);
             }
-            appliedPacks.put(owner, active);
-            applied.put(owner, ConcurrentHashMap.newKeySet());
         }, () -> plugin.getLogger().warning("下发资源包失败: " + wid + " -> " + player.getName()),
                 getApplyDelayTicks());
     }
 
-    /** 把 40 位十六进制 SHA1 转成 20 字节；空/非法返回空数组（客户端不校验） */
+    /**
+     * 把 40 位十六进制 SHA1 转成 20 字节。
+     * Paper 的 addResourcePack 要求 hash 为 null 或恰好 20 字节，
+     * 传空数组会抛 IllegalArgumentException("Resource pack hash should be 20 bytes long")。
+     * 因此空/非法 hash 一律返回 null（客户端不做校验），避免 Folia 实体任务异常。
+     */
     private byte[] parseHash(String hash) {
-        if (hash == null || hash.length() != 40) return new byte[0];
+        if (hash == null || hash.length() != 40) return null;
         try {
             byte[] out = new byte[20];
             for (int i = 0; i < 20; i++)
                 out[i] = (byte) Integer.parseInt(hash.substring(i * 2, i * 2 + 2), 16);
             return out;
         } catch (NumberFormatException ex) {
-            return new byte[0];
+            return null;
         }
     }
 
