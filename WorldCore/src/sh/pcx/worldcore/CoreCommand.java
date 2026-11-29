@@ -163,7 +163,7 @@ public class CoreCommand implements CommandExecutor, Listener {
     }
 
     private void listWorlds(CommandSender sender) {
-        List<String> worlds = manager.listWorlds();
+        List<String> worlds = WorldLister.list(plugin, true);
         msg(sender, cfg.message("list-header", "{count}", String.valueOf(worlds.size())));
         String main = manager.getMainWorldName();
         String aliasSep = cfg.aliasSeparator();
@@ -210,7 +210,7 @@ public class CoreCommand implements CommandExecutor, Listener {
     private void openGui(Player player) {
         Inventory inv = Bukkit.createInventory(null, guiRows(), title());
         Map<Integer, String> slots = new ConcurrentHashMap<>();
-        List<String> worlds = manager.listWorlds();
+        List<String> worlds = WorldLister.list(plugin, true);
         int capacity = guiRows();
         String worldMat = cfg.getString("settings.material-world", "BOOK");
         String currentMat = cfg.getString("settings.material-current", "GRASS_BLOCK");

@@ -202,7 +202,7 @@ public class DataPacksCommand implements CommandExecutor, Listener {
         Inventory inv = Bukkit.createInventory(null, size,
                 fmt(g("gui-title-list", "&5&l世界数据包"), null, null, 0, null, 0));
         int i = 0;
-        for (String w : Bukkit.getWorlds().stream().map(World::getName).sorted().toList()) {
+        for (String w : WorldLister.list(plugin, true)) {
             if (i >= slots) break;
             if (manager.isWorldSkipped(w)) continue;
             ItemStack item = new ItemStack(material("world-icon", "CHEST"));

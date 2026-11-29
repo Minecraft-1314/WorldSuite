@@ -103,7 +103,7 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
     private void openWorldsGui(Player p) {
         Inventory inv = Bukkit.createInventory(null, 54, T_WORLDS);
         int i = 0;
-        for (String w : Bukkit.getWorlds().stream().map(World::getName).sorted().toList()) {
+        for (String w : WorldLister.list(plugin, true)) {
             if (i >= 45) break;
             ItemStack item = new ItemStack(Material.BOOK);
             ItemMeta m = item.getItemMeta();

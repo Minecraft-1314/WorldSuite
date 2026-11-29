@@ -252,12 +252,13 @@ public class TeleportCommand implements CommandExecutor, Listener {
         boolean showEnv = plugin.getConfig().getBoolean("gui.show-world-environment", true);
 
         int i = 0;
-        for (World world : Bukkit.getWorlds()) {
+        for (String w : WorldLister.list(plugin, true)) {
             if (i >= respawnSlot) break;
-            String w = world.getName();
+            World world = Bukkit.getWorld(w);
             List<String> lore = new ArrayList<>();
-            if (showEnv) lore.add(ChatColor.GRAY + "环境: " + world.getEnvironment().name());
-            lore.add(ChatColor.YELLOW + "点击传送到该世界出生点");
+            if (showEnv) lore.add(ChatColor.GRAY + "环境: " + (world == null ? "未加载" : world.getEnvironment().name()));
+            lore.add(world == null ? ChatColor.GRAY + "世界未加载，不能传送"
+                                   : ChatColor.YELLOW + "点击传送到该世界出生点");
             inv.setItem(i++, item(mat("world-item", "END_PORTAL_FRAME"),
                     ChatColor.AQUA + w, lore));
         }

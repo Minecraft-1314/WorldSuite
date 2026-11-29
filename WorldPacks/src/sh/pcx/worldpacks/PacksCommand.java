@@ -156,7 +156,7 @@ public class PacksCommand implements CommandExecutor, Listener {
         int defSlot = r - 8;              // 默认包按钮：最后一行第 2 格
         Inventory inv = Bukkit.createInventory(null, r, titleMain());
         int i = 0;
-        for (String w : packs.listConfiguredWorlds()) {
+        for (String w : WorldLister.list(plugin, true)) {
             if (i >= max) break;
             ItemStack item = new ItemStack(mat("world-item", Material.CHEST));
             ItemMeta m = item.getItemMeta();
