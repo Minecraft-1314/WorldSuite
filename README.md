@@ -1,4 +1,4 @@
-# WorldSuite — Folia 26.3 多世界插件套件（作者：Minecraft-1314）
+# WorldSuite — Folia 26.3 多世界插件套件
 
 一套为 **Folia 26.3 / Paper 1.21+** 编写的多世界管理插件，全部中文化、全参数可配置、原生 Folia 线程安全。
 
