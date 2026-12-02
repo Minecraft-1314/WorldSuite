@@ -1,0 +1,21 @@
+name: WorldDimensions
+version: 1.0.0
+main: sh.pcx.worlddimensions.DimensionsPlugin
+api-version: '1.21'
+folia-supported: true
+author: Minecraft-1314
+description: 世界维度开关管理（按世界名开关主世界/下界/末地/自定义维度，仅阻止进入不清空玩家）
+softdepend: [WorldCore]
+commands:
+  worlddimensions:
+    description: 世界维度开关管理
+    aliases: [wdim]
+    usage: /worlddimensions [on|off|toggle|list|reload]
+    permission: worlddimensions.use
+permissions:
+  worlddimensions.use:
+    description: 使用世界维度开关命令
+    default: op
+  worlddimensions.bypass:
+    description: 无视维度关闭限制，自由进入已关闭的世界
+    default: op

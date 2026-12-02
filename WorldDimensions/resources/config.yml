@@ -1,0 +1,56 @@
+# ============================================================
+# WorldDimensions —— 世界维度开关插件 · 配置
+# ------------------------------------------------------------
+# 作用：按"世界名"开关各个世界的进入权限。
+#   例如自定义世界里的下界/末地：myworld_nether、myworld_the_end
+#   关掉后：只阻止玩家进入，不会清空/传送/踢出已在里面的玩家。
+#
+# 用法：
+#   /wdim              打开可视化开关 GUI（推荐）
+#   /wdim off <世界>   关闭某世界（禁止进入）
+#   /wdim on <世界>    开启某世界（允许进入）
+#   /wdim toggle <世界> 切换开关
+#   /wdim list         列出所有世界的开关状态
+#   /wdim reload       重载本配置文件
+#
+# 修改本文件后执行 /wdim reload 生效。
+# ============================================================
+
+settings:
+  # 总开关：false 时不拦截任何世界，所有维度均可进入
+  enabled: true
+  # 关闭的世界列表（填世界内部名，大小写不敏感）。
+  # 不在列表中的世界一律视为"开启"（可进入）。
+  # 通过 GUI / 命令切换后会自动写回这里，重启后依然生效。
+  disabled-worlds:
+    - ''
+  # 拥有此权限的玩家可无视关闭限制自由进入（默认 op）
+  bypass-permission: 'worlddimensions.bypass'
+  # 玩家名白名单（忽略大小写），这些玩家也可无视关闭限制
+  player-whitelist: []
+  # 只拦截这些传送原因；留空 = 拦截全部。
+  # 可选：COMMAND / PLUGIN / PORTAL / NETHER_PORTAL / END_PORTAL / END_GATEWAY / SPECTATE / DEATH
+  check-causes: []
+  # 是否隐藏"未加载但磁盘存在"的世界（GUI 和 list 中显示）
+  show-unloaded-worlds: true
+
+gui:
+  # GUI 标题（支持 & 颜色码）
+  title: '&6&l世界维度开关'
+  # 被关闭世界显示的材质
+  material-off: RED_STAINED_GLASS
+  # 被开启世界显示的材质
+  material-on: LIME_STAINED_GLASS
+
+messages:
+  prefix: '&7[&b世界维度&7] '
+  no-permission: '&c你没有权限使用此命令'
+  usage: '&e用法: /wdim [on|off|toggle|list|reload] <世界>'
+  world-not-found: '&c找不到世界: &e{world}'
+  disabled: '&c已关闭世界 &e{world} &c的进入权限'
+  enabled: '&a已开启世界 &e{world} &a的进入权限'
+  deny: '&c世界 &e{world} &c（{env} 维度）当前已关闭，无法进入'
+  reloaded: '&a配置已重载'
+  list-header: '&a=== 世界维度开关状态 ==='
+  list-on: '&a[开] &f{world} &7({env})'
+  list-off: '&c[关] &f{world} &7({env})'

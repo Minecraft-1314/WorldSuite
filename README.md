@@ -2,7 +2,7 @@
 
 一套为 **Folia 26.3 / Paper 1.21+** 编写的多世界管理插件，全部中文化、全参数可配置、原生 Folia 线程安全。
 
-包含 5 个互相独立的插件，可单独使用，也可配合 `WorldCore` 暴露的 `WorldApi` 联动。
+包含 6 个互相独立的插件，可单独使用，也可配合 `WorldCore` 暴露的 `WorldApi` 联动。
 
 > **普通玩家默认只有 `/wt` 传送权限**；其余管理命令默认仅 OP 可用（可在各自 `config.yml` 中调整）。
 
@@ -20,6 +20,7 @@
   - [WorldTeleport — 传送](#worldteleport--传送)
   - [WorldPacks — 多包叠加资源包](#worldpacks--多包叠加资源包)
   - [WorldDataPacks — 每世界数据包](#worlddatapacks--每世界数据包)
+  - [WorldDimensions — 世界维度开关](#worlddimensions--世界维度开关)
 - [WorldApi 跨插件调用](#worldapi-跨插件调用)
 - [许可协议](#许可协议)
 
@@ -34,6 +35,7 @@
 | WorldTeleport | `/wt` | **全员** | 世界出生点/世界坐标/个人重生点传送，兼容菜单 `command:` 调用 |
 | WorldPacks | `/wp` | OP | 每世界资源包，**支持一个世界叠加下发多个包并合并生效** |
 | WorldDataPacks | `/wdp` | OP | 每世界数据包，从 `datapacks-library` 库启用/禁用 |
+| WorldDimensions | `/wdim` | OP | 按世界名开关维度进入（主世界/下界/末地/自定义），仅拦进入不清空玩家 |
 
 全部插件标注 `api-version: '1.21'`、`folia-supported: true`，仅依赖服务端 API，无第三方依赖。
 
@@ -52,6 +54,8 @@
 | `worldteleport.bypass.cooldown` | op | 绕过传送冷却（权限名可在 config 中改） |
 | `worldpacks.use` | op | 使用 `/wp` |
 | `worlddatapacks.use` | op | 使用 `/wdp` |
+| `worlddimensions.use` | op | 使用 `/wdim` |
+| `worlddimensions.bypass` | op | 无视维度关闭限制，自由进入已关闭的世界 |
 
 命令节点均已在 `plugin.yml` 中绑定 `permission` 字段，权限真实生效，不是摆设。
 
@@ -66,6 +70,7 @@
 | `/wt` | `spawn [世界] [玩家名]` · `coords <世界> <x> <y> <z> [yaw] [pitch] [玩家名]` · `respawn` · `setrespawn` · `input` |
 | `/wp` | `set <世界> <序号> <URL> [hash] [提示]` · `remove <世界> <序号>` · `default <URL> [hash] [提示]` · `list` · `apply <世界>` · `reload` |
 | `/wdp` | `list <世界>` · `lib` · `enable <世界> <数据包>` · `disable <世界> <数据包>` · `reloadhint` |
+| `/wdim` | `on <世界>` · `off <世界>` · `toggle <世界>` · `list` · `reload` |
 
 所有命令直接执行（无参数）时，玩家会打开图形化 GUI，控制台会显示帮助文本。
 
@@ -259,11 +264,43 @@
 
 ---
 
+### WorldDimensions — 世界维度开关
+
+按**世界名**开关各世界的进入权限，专门解决"自定义世界里的下界/末地不想让人进"这类需求。
+
+**核心行为**
+
+- 每个世界独立开关，GUI 中标注维度类型（主世界/下界/末地/自定义），方便识别哪个是自定义世界的下界/末地。
+- 关闭后**只阻止进入**：拦截传送、下界传送门、末地传送门/折跃门；已在目标世界内的玩家不受影响，不会被传送或踢出。
+- 开关状态写回 `config.yml`，重启后依然生效。
+- 拥有 `worlddimensions.bypass` 权限（默认 OP）或位于玩家名白名单者可无视限制。
+
+**命令**
+
+| 子命令 | 说明 |
+| --- | --- |
+| `/wdim`（无参） | 打开可视化开关 GUI（点击方块图标即可切换） |
+| `/wdim on <世界>` | 开启某世界进入权限 |
+| `/wdim off <世界>` | 关闭某世界进入权限 |
+| `/wdim toggle <世界>` | 切换某世界开关 |
+| `/wdim list` | 列出所有世界及开关状态 |
+| `/wdim reload` | 重载配置 |
+
+**配置分组**（`config.yml`）
+
+| 分组 | 说明 |
+| --- | --- |
+| `settings` | 总开关、`disabled-worlds` 关闭列表、绕过权限、白名单、拦截的传送原因、是否显示未加载世界 |
+| `gui` | GUI 标题、开/关状态材质 |
+| `messages` | 全部提示语与帮助文本 |
+
+---
+
 ## WorldApi 跨插件调用
 
 `WorldCore` 通过 `sh.pcx.worldapi.WorldApi` 暴露 13 个接口方法，其它插件可选依赖后调用，实现跨插件世界操作。API 接口与实现已完整匹配。
 
-该接口类同时打包进 `WorldCore`、`WorldRules`、`WorldPacks`、`WorldTeleport`、`WorldDataPacks` 的 jar 中（放在 `sh/pcx/worldapi/` 下），方便独立编译与调用。
+该接口类同时打包进 `WorldCore`、`WorldRules`、`WorldPacks`、`WorldTeleport`、`WorldDataPacks`、`WorldDimensions` 的 jar 中（放在 `sh/pcx/worldapi/` 下），方便独立编译与调用。
 
 ---
 
