@@ -128,18 +128,31 @@ public final class PlayerDataStore {
         }
     }
 
-    /** 玩家首次进入（进服）：加载其激活组数据并应用。 */
+    /**
+     * 玩家进服：加载其激活组数据并应用。
+     *
+     * 关键安全性：Bukkit 在 PlayerJoinEvent 之前已把原生 world/players/data/{uuid}.dat
+     * 中的背包/末影箱/经验等加载进玩家对象。若本插件尚无该玩家存档（全新安装或首次接管），
+     * 必须原样继承这份状态（capture 当前），绝不能生成空背包覆盖——否则会清空玩家 .dat 里的
+     * 所有物品，这正是"一进服背包全没"的根因。
+     * fresh-on-first-visit 只影响"已接管玩家切换到尚无数据的新组"时的初始状态，不用于首次进服。
+     */
     public void onJoin(Player p, String group) {
         if (p == null || group == null) return;
         group = group.toLowerCase(Locale.ROOT);
         UUID uuid = p.getUniqueId();
         Map<String, GroupData> data = load(uuid);
-        if (data.isEmpty()) data = new LinkedHashMap<>();
+        boolean firstTakeover = data.isEmpty(); // 插件首次接管该玩家（没有任何存档）
+        if (firstTakeover) data = new LinkedHashMap<>();
         cache.put(uuid, data);
 
         GroupData d = data.get(group);
         if (d == null) {
-            if (config.cfg().getBoolean("settings.fresh-on-first-visit", true)) {
+            // 首次接管：继承玩家当前状态（= 原生 .dat 的完整背包），绝不 fresh 空数据覆盖。
+            if (firstTakeover) {
+                d = GroupData.capture(p);
+                plugin.getLogger().info("玩家 " + p.getName() + " 首次接管，已继承原背包/状态（组 " + group + "），未清空任何物品");
+            } else if (config.cfg().getBoolean("settings.fresh-on-first-visit", true)) {
                 d = GroupData.fresh(config);
             } else {
                 d = GroupData.capture(p);
@@ -147,6 +160,7 @@ public final class PlayerDataStore {
             data.put(group, d);
             save(uuid, data);
         }
+        // 已有存档时才应用；首次接管时当前状态已是权威数据，无需 apply（apply 也无副作用）。
         try {
             d.applyTo(p, config);
         } catch (Exception ex) {
