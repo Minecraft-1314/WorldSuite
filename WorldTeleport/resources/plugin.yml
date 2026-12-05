@@ -4,7 +4,7 @@ main: sh.pcx.worldteleport.TeleportPlugin
 api-version: '1.21'
 folia-supported: true
 author: Minecraft-1314
-description: 传送插件（世界出生点/世界坐标/个人重生点），全参数可配置，兼容菜单 command: 调用
+description: '传送插件（世界出生点/世界坐标/个人重生点），全参数可配置，兼容菜单 command: 调用'
 softdepend: [WorldCore]
 commands:
   worldteleport:
