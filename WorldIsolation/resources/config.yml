@@ -19,6 +19,9 @@ settings:
   fresh-on-first-visit: true
   # 全新初始数据的游戏模式
   default-gamemode: 'SURVIVAL'
+  # 周期性自动保存间隔（分钟）；<=0 关闭。切换数据组时仍会即时保存。
+  # 作用：在线玩家当前组状态定时落盘，防止崩溃/断电丢进度。
+  autosave-interval-minutes: 5
 
 # 隔离项开关（对所有组生效）。false=该项不隔离，切换组时保持玩家当前状态不变。
 isolation:
