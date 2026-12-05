@@ -20,6 +20,7 @@ public class RulesPlugin extends JavaPlugin {
         if (getCommand("wr") != null) getCommand("wr").setExecutor(cmd);
         getServer().getPluginManager().registerEvents(new RulesListener(this), this);
         getServer().getPluginManager().registerEvents(new DimensionListener(this), this);
+        getServer().getPluginManager().registerEvents(new BehaviorListener(this, rules), this);
         getServer().getPluginManager().registerEvents(cmd, this);
         RegisteredServiceProvider<WorldApi> rsp = Bukkit.getServicesManager().getRegistration(WorldApi.class);
         api = rsp == null ? null : rsp.getProvider();

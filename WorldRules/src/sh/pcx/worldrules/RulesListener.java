@@ -1,6 +1,6 @@
 package sh.pcx.worldrules;
 
-import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -48,12 +48,15 @@ public class RulesListener implements Listener {
 
         Runnable task = () -> {
             if (!p.isOnline()) return;
-            plugin.getRules().apply(p, w, gm);
+            // 延迟期间玩家可能已切到别的世界：复查，避免把旧世界规则应用到新世界
+            World now = p.getWorld();
+            if (now == null || !now.getName().equals(name)) return;
+            plugin.getRules().apply(p, now, gm);
             if (debug) plugin.getLogger().info("已对玩家 " + p.getName() + " 应用世界 " + name + " 的规则");
             if (flag("notify-player", false)) {
                 String msg = cfg().getString("settings.notify-player-message", "&a已进入世界 &f{world}&a，规则已应用")
-                        .replace("{world}", name).replace('&', '§');
-                p.sendMessage(Component.text(msg));
+                        .replace("{world}", name);
+                p.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(msg));
             }
         };
         if (delay <= 0L) task.run();

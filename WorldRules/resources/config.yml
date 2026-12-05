@@ -34,6 +34,16 @@ settings:
   apply-immediately-on-set: true
   # GUI 每页显示条数（9 的倍数，9~45）
   gui-page-size: 36
+  # ── 行为限制 ──────────────────────────────────────────────
+  # 是否在 rules.yml 中启用"行为限制"类规则（破坏/放置/交互/PvP/聊天等）
+  behavior-control:
+    # 总开关：关闭后所有 deny-* 规则均不生效
+    enabled: true
+    # 拥有 worldrules.bypass 权限的玩家不受限制
+    # 是否允许创造模式玩家无视限制
+    creative-bypass: false
+    # 被限制时发送给玩家的提示（{action}=行为中文名，{rule}=规则键）
+    deny-message: '&c你在该世界无法{action}！'
 
 # ============================================================
 # 维度进入控制

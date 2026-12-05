@@ -1,0 +1,22 @@
+name: WorldIsolation
+version: '1.0.0'
+main: sh.pcx.worldisolation.IsolationPlugin
+api-version: '1.21'
+folia-supported: true
+author: Minecraft-1314
+description: 多世界完整隔离（背包/末影箱/经验/模式/生命/饥饿/药水），同组内世界互通，跨组自动切换数据。
+softdepend: [WorldCore]
+
+commands:
+  worldisolation:
+    description: 世界隔离主命令
+    aliases: [wi]
+    usage: /<command> [info|groups|reload|inspect|reset]
+
+permissions:
+  worldisolation.use:
+    description: 使用 /wi 命令
+    default: op
+  worldisolation.bypass:
+    description: 绕过世界隔离（不切换数据）
+    default: false

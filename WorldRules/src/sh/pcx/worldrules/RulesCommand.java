@@ -1,7 +1,7 @@
 package sh.pcx.worldrules;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -14,7 +14,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -37,12 +36,18 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
     private final Map<UUID, Map<Integer, String>> slots = new ConcurrentHashMap<>();
     private final Map<UUID, String[]> pending = new ConcurrentHashMap<>();
 
-    private static final int PAGE_SIZE = 36;
     private static final String PERM = "worldrules.use";
+    /** 每页显示数量：读取配置 settings.gui-page-size，限 9~45 且为 9 的倍数（底部留 9 格操作栏） */
+    private final int pageSize;
 
     public RulesCommand(RulesPlugin plugin, RuleManager rules) {
         this.plugin = plugin;
         this.rules = rules;
+        int configured = plugin.getConfig().getInt("settings.gui-page-size", 36);
+        if (configured < 9 || configured > 45) configured = 36;
+        // 向下对齐到 9 的倍数
+        configured = configured - (configured % 9);
+        this.pageSize = configured;
     }
 
     @Override
@@ -61,6 +66,11 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
             case "get":
                 if (args.length < 3) { msg(sender, "&c用法: /wr get <世界> <规则键>"); break; }
                 Object v = rules.getRule(args[1], args[2]);
+                RuleManager.RuleDef gd = RuleManager.getDef(args[2]);
+                if (gd != null) {
+                    msg(sender, "&e" + gd.name + " &7(&f" + gd.key + "&7) &7[&f" + gd.category + "&7]");
+                    msg(sender, "&7描述: &f" + gd.desc);
+                }
                 msg(sender, "&f" + args[1] + " &7/ &f" + args[2] + " &7= &f" + (v == null ? "&c(未设置)" : v));
                 break;
             case "list":
@@ -69,8 +79,18 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
                 for (String w : ws) msg(sender, "  &f" + w);
                 break;
             case "keys":
-                msg(sender, "&a=== 全部可配置项（共 &f" + rules.allKeys().size() + "&a） ===");
-                for (String c : rules.categories()) msg(sender, "  &e" + c + "&7: &f" + keysOfCat(c));
+                if (args.length >= 2 && isCategory(args[1])) {
+                    msg(sender, "&a=== " + args[1] + " 类规则（每项含中文描述） ===");
+                    for (RuleManager.RuleDef d : RuleManager.defsOfCat(args[1])) {
+                        msg(sender, "  &e" + d.name + " &7(&f" + d.key + "&7)&7: " + d.desc);
+                    }
+                } else {
+                    msg(sender, "&a=== 全部可配置项（共 &f" + rules.allKeys().size() + "&a） ===");
+                    for (String c : rules.categories()) {
+                        msg(sender, "  &e" + c + "&7: &f" + keysOfCat(c));
+                    }
+                    msg(sender, "&7使用 &f/wr keys <分类> &7查看每项中文说明");
+                }
                 break;
             case "apply":
                 if (args.length < 2) { msg(sender, "&c用法: /wr apply <世界> 立即应用全部规则"); break; }
@@ -97,6 +117,25 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
         for (RuleManager.RuleDef d : RuleManager.defs().values())
             if (d.category.equals(cat)) out.add(d.key);
         return String.join(", ", out);
+    }
+
+    private boolean isCategory(String name) {
+        for (String c : rules.categories()) if (c.equalsIgnoreCase(name)) return true;
+        return false;
+    }
+
+    /** 按字符数折行，用于 GUI lore 中的中文描述 */
+    private List<String> wrap(String text, int width) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        int n = 0;
+        for (char ch : text.toCharArray()) {
+            cur.append(ch);
+            n++;
+            if (n >= width) { lines.add(cur.toString()); cur.setLength(0); n = 0; }
+        }
+        if (cur.length() > 0) lines.add(cur.toString());
+        return lines;
     }
 
     // ---------- 世界选择 GUI ----------
@@ -158,20 +197,33 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
         List<String> keys = new ArrayList<>();
         for (RuleManager.RuleDef d : RuleManager.defs().values())
             if (d.category.equals(cat)) keys.add(d.key);
-        int start = pg * PAGE_SIZE;
+        // 页码上界兜底：防止配置残留导致页码越界
+        int maxPage = Math.max(0, (keys.size() - 1) / pageSize);
+        if (pg > maxPage) pg = maxPage;
+        if (pg < 0) pg = 0;
+        page.put(p.getUniqueId(), pg);
+        int start = pg * pageSize;
         int idx = 0;
-        for (int k = start; k < keys.size() && idx < PAGE_SIZE; k++, idx++) {
+        for (int k = start; k < keys.size() && idx < pageSize; k++, idx++) {
             String key = keys.get(k);
             Object cur = rules.getRule(world, key);
             Material mat = cur == null ? Material.GRAY_STAINED_GLASS : Material.LIME_STAINED_GLASS;
             ItemStack item = new ItemStack(mat);
             ItemMeta m = item.getItemMeta();
             if (m != null) {
-                m.setDisplayName(ChatColor.YELLOW + key);
-                m.setLore(Arrays.asList(
-                        ChatColor.GRAY + "当前: " + (cur == null ? "§c(未设置)" : "§f" + cur),
-                        ChatColor.GREEN + "左键: 切换/循环",
-                        ChatColor.GOLD + "Shift+左键: 聊天输入自定义值"));
+                RuleManager.RuleDef def = RuleManager.getDef(key);
+                String name = def == null ? key : def.name;
+                String desc = def == null ? "" : def.desc;
+                m.setDisplayName(ChatColor.YELLOW + name + "  §8(" + key + ")");
+                List<String> lore = new ArrayList<>();
+                lore.add(ChatColor.GRAY + "当前: " + (cur == null ? "§c(未设置)" : "§f" + cur));
+                if (!desc.isEmpty()) {
+                    // 按宽度折行显示中文描述（约 28 字符一行）
+                    for (String line : wrap(desc, 28)) lore.add(ChatColor.DARK_GRAY + "» " + ChatColor.GRAY + line);
+                }
+                lore.add(ChatColor.GREEN + "左键: 切换/循环");
+                lore.add(ChatColor.GOLD + "Shift+左键: 聊天输入自定义值");
+                m.setLore(lore);
                 item.setItemMeta(m);
             }
             inv.setItem(idx, item);
@@ -230,15 +282,20 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
         String world = editing.get(p.getUniqueId());
         String cat = viewingCat.get(p.getUniqueId());
         int pg = page.getOrDefault(p.getUniqueId(), 0);
+        int totalKeys = 0;
+        for (RuleManager.RuleDef d : RuleManager.defs().values()) if (d.category.equals(cat)) totalKeys++;
+        int maxPage = Math.max(0, (totalKeys - 1) / pageSize);
         if (raw == 45) { openRulesGui(p, world, cat, Math.max(0, pg - 1)); return; }
-        if (raw == 46) { openRulesGui(p, world, cat, pg + 1); return; }
+        if (raw == 46) { openRulesGui(p, world, cat, Math.min(maxPage, pg + 1)); return; }
         if (raw == 49) { p.closeInventory(); openCatsGui(p, world); return; }
         String key = slots.get(p.getUniqueId()) == null ? null : slots.get(p.getUniqueId()).get(raw);
         if (key == null) return;
         if (e.getClick() == ClickType.SHIFT_LEFT || e.getClick() == ClickType.SHIFT_RIGHT) {
             pending.put(p.getUniqueId(), new String[]{world, key});
             p.closeInventory();
-            msg(p, "&a请在聊天输入 &f" + key + " &a的新值（cancel 取消）:");
+            RuleManager.RuleDef d = RuleManager.getDef(key);
+            String label = d == null ? key : d.name + "(" + key + ")";
+            msg(p, "&a请在聊天输入 &f" + label + " &a的新值（cancel 取消）:");
         } else {
             Object newVal = cycleValue(key, rules.getRule(world, key));
             rules.setRule(world, key, newVal);
@@ -251,17 +308,7 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
     public void onAsyncChat(AsyncChatEvent e) {
         String[] t = pending.get(e.getPlayer().getUniqueId());
         if (t == null) return;
-        String text = PlainTextComponentSerializer.plainText().serialize(e.message()).trim();
-        e.setCancelled(true);
-        pending.remove(e.getPlayer().getUniqueId());
-        handleInput(e.getPlayer(), t[0], t[1], text);
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onLegacyChat(AsyncPlayerChatEvent e) {
-        String[] t = pending.get(e.getPlayer().getUniqueId());
-        if (t == null) return;
-        String text = e.getMessage().trim();
+        String text = LegacyComponentSerializer.legacySection().serialize(e.message()).trim();
         e.setCancelled(true);
         pending.remove(e.getPlayer().getUniqueId());
         handleInput(e.getPlayer(), t[0], t[1], text);
@@ -269,11 +316,13 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
 
     private void handleInput(Player p, String world, String key, String text) {
         if (text.equalsIgnoreCase("cancel")) { msg(p, "&7已取消"); return; }
-        rules.setRule(world, key, parseValue(key, text));
-        msg(p, "&a已设置并应用 &f" + world + " &7/ &f" + key + " &7= &f" + text);
-        p.getScheduler().execute(plugin,
-                () -> openRulesGui(p, world, viewingCat.getOrDefault(p.getUniqueId(), "基础"),
-                        page.getOrDefault(p.getUniqueId(), 0)), null, 1L);
+        // setRule 会同步写盘并触发应用，必须在区域线程执行（Folia 合规）
+        p.getScheduler().execute(plugin, () -> {
+            rules.setRule(world, key, parseValue(key, text));
+            msg(p, "&a已设置并应用 &f" + world + " &7/ &f" + key + " &7= &f" + text);
+            openRulesGui(p, world, viewingCat.getOrDefault(p.getUniqueId(), "基础"),
+                    page.getOrDefault(p.getUniqueId(), 0));
+        }, () -> msg(p, "&c设置失败，请重试"), 0L);
     }
 
     private Object cycleValue(String key, Object cur) {
@@ -295,9 +344,13 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
         if (def == null) return parseFallback(val);
         switch (def.type) {
             case "BOOL": return Boolean.parseBoolean(val);
-            case "INT": case "LONG":
+            case "INT":
+                try { return Integer.parseInt(val); } catch (Exception ex) { return val; }
+            case "LONG":
                 try { return Long.parseLong(val); } catch (Exception ex) { return val; }
-            case "DOUBLE": case "FLOAT":
+            case "FLOAT":
+                try { return Float.parseFloat(val); } catch (Exception ex) { return val; }
+            case "DOUBLE":
                 try { return Double.parseDouble(val); } catch (Exception ex) { return val; }
             default: return val;
         }
@@ -320,7 +373,8 @@ public class RulesCommand implements CommandExecutor, org.bukkit.event.Listener 
         msg(s, "&f/wr &7- 打开规则 GUI（世界→分类→配置项）");
         msg(s, "&f/wr set <世界> <规则键> <值> &7- 设置并立即应用");
         msg(s, "&f/wr get <世界> <规则键> &7- 查询规则");
-        msg(s, "&f/wr keys &7- 列出全部可配置项");
+        msg(s, "&f/wr keys &7- 列出全部可配置项（含中文名）");
+        msg(s, "&f/wr keys <分类> &7- 查看某分类每项中文说明");
         msg(s, "&f/wr apply <世界> &7- 立即应用全部规则");
         msg(s, "&f/wr list &7- 列出已配置规则的世界");
         msg(s, "&f/wr example <世界> &7- 生成完整示例规则");

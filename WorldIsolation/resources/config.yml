@@ -1,0 +1,56 @@
+# WorldIsolation 配置
+# 概念：以"数据组"隔离玩家数据；同一组内切换世界（如主世界/下界/末地）不切换数据，
+#      跨组切换时自动保存旧组、加载新组数据。
+
+settings:
+  # 总开关
+  enabled: true
+  # 调试日志（切换组时输出）
+  debug-logging: false
+  # 玩家进服后延时多少 tick 应用数据（Folia 下建议 1）
+  apply-delay-ticks: 1
+  # 拥有此权限的玩家完全绕过隔离（不保存、不切换数据）
+  bypass-permission: 'worldisolation.bypass'
+  # 按玩家名绕过隔离的静态白名单
+  bypass-player-whitelist: []
+  # 未显式分组的世界归入的组名
+  unassigned-group: 'default'
+  # 首次进入某组时给全新初始数据；false=保持玩家进入前的当前状态作为该组初始数据
+  fresh-on-first-visit: true
+  # 全新初始数据的游戏模式
+  default-gamemode: 'SURVIVAL'
+
+# 隔离项开关（对所有组生效）。false=该项不隔离，切换组时保持玩家当前状态不变。
+isolation:
+  inventory: true       # 背包（36格+护甲4+副手）
+  ender-chest: true     # 末影箱
+  exp: true             # 经验等级与进度
+  gamemode: true        # 游戏模式
+  health: true          # 生命值
+  hunger: true          # 饥饿/饱和度/消耗度
+  potion-effects: true  # 药水效果
+
+# 世界分组：组名 -> 该组包含的世界名（Bukkit 内部名，大小写不敏感）。
+# 默认把主世界/下界/末地放进同一组 main，实现三维度互通；
+# 其余自定义世界单独成组，彼此数据完全隔离。
+groups:
+  main:
+    - world
+    - world_nether
+    - world_the_end
+  # resource:
+  #   - resource_world
+  # pvp:
+  #   - pvp_world
+  #   - pvp_nether
+
+messages:
+  prefix: '&7[&b世界隔离&7] '
+  no-permission: '&c你没有权限使用此命令。'
+  help-header: '&b世界隔离 /wi 命令：'
+  info-header: '&b当前隔离状态：'
+  group-list-header: '&b隔离组列表：'
+  inspect-header: '&b玩家数据：'
+  switched: '&a已切换到隔离组 &e{group}'
+  reloaded: '&a配置已重载。'
+  reset-done: '&a已重置 {player} 在组 {group} 的数据。'
